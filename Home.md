@@ -1,122 +1,38 @@
-# Lumio — Overview
+# Lumio Wiki
 
-> Open-source financial data platform for importing, processing, and analyzing bank statements.
+Lumio turns unstructured financial documents (bank statement PDFs, CSV/XLSX exports, scanned images, email receipts) into clean, queryable, multi-tenant data.
 
-**Documentation:** [symonbaikov.github.io/lumio/](https://symonbaikov.github.io/lumio/)
+The [README](https://github.com/symonbaikov/lumio/blob/main/README.md) answers *what Lumio does* and *how to run it*.
+This wiki answers *how it works inside* and *how to extend it*.
 
----
+## Start here
 
-## What is Lumio?
-
-Lumio turns unstructured financial documents (PDFs, CSVs, email receipts, scanned images) into clean, queryable data. It is self-hosted, open-source, and built for finance teams, accountants, and developers who need full control over their financial data pipeline without proprietary SaaS lock-in.
-
----
-
-## Core Capabilities
-
-| Capability | Description |
+| Page | Read it when |
 |---|---|
-| **Multi-format Import** | PDF, CSV, XLSX, and image files. Native parsers for Kaspi Bank and Bereke Bank. Generic AI PDF parser for any other bank. |
-| **OCR** | Tesseract.js text extraction from scanned documents and photos. |
-| **Idempotent Uploads** | SHA-256 file hashing prevents duplicate imports. |
-| **Transaction Deduplication** | Fingerprint-based duplicate detection with confidence scoring, merge, and mark-as-duplicate workflows. |
-| **AI Auto-Categorization** | Gemini / OpenRouter-backed categorization with per-workspace learning rules. |
-| **Multi-Tenant Workspaces** | Unlimited workspaces with invitation flows and per-workspace data isolation. |
-| **Granular RBAC** | Roles: owner, admin, member, viewer. Per-user permission overrides. |
-| **Dashboard & Reports** | Cash flow, top categories, trends, custom report builder with CSV/XLSX export. |
-| **Audit Log** | Complete event trail with one-click rollback for supported operations. |
-| **Docker Ready** | One-command deployment with Docker Compose. |
+| [Getting Started](Getting-Started) | You just cloned the repo and want it running |
+| [Architecture](Architecture) | You want the request lifecycle and layer boundaries |
+| [Backend Modules](Backend-Modules) | You need to find which module owns a feature |
+| [Statement Parsing](Statement-Parsing) | You are adding a bank parser or debugging a bad import |
+| [Multi-Tenancy & RBAC](Multi-Tenancy-and-RBAC) | You touch any query, guard, or permission |
+| [API Conventions](API-Conventions) | You are adding or changing an endpoint |
+| [Data Model & Migrations](Data-Model-and-Migrations) | You are changing an entity |
+| [Integrations & Webhooks](Integrations-and-Webhooks) | You are wiring an external system |
+| [Frontend Guide](Frontend-Guide) | You are working in `frontend/` |
+| [Operations & Observability](Operations-and-Observability) | You are deploying, monitoring, or debugging prod |
 
----
+## Non-negotiables
 
-## Tech Stack
+Three rules break production or leak data when ignored. Every page below repeats them in context:
 
-| Layer | Technology |
-|---|---|
-| **Backend** | NestJS (TypeScript), TypeORM, PostgreSQL, Redis |
-| **Frontend** | Next.js (TypeScript), MUI, TanStack Query, ECharts |
-| **AI / ML** | Google Gemini, OpenRouter, Tesseract.js |
-| **Realtime** | Socket.IO |
-| **Auth** | JWT (HttpOnly cookies), refresh token rotation |
-| **Infra** | Docker Compose, Railway |
+1. **Every query filters by `workspaceId`.** Tenant isolation is not optional — see [Multi-Tenancy & RBAC](Multi-Tenancy-and-RBAC).
+2. **Schema changes only via TypeORM migrations.** `synchronize` is `false` — see [Data Model & Migrations](Data-Model-and-Migrations).
+3. **Uploads and financial writes are idempotent.** SHA-256 file hashes and `Idempotency-Key` — see [API Conventions](API-Conventions).
 
----
+## Conventions this wiki assumes
 
-## Architecture
+- Backend: NestJS 11 + TypeORM + PostgreSQL + Redis, `backend/`
+- Frontend: Next.js 16 App Router + React 19 + MUI, `frontend/`
+- Lint/format: Biome (backend), Biome **and** ESLint (frontend — both run in CI)
+- Commits: [Conventional Commits](https://www.conventionalcommits.org/), English only
 
-Lumio follows **Clean Architecture** with strict layer separation:
-
-- **Domain** — business entities and repository interfaces (no framework dependencies)
-- **Application** — use cases and service logic, communicates via DTOs
-- **Infrastructure** — TypeORM repositories, external API clients, configuration
-- **Interface** — NestJS controllers, WebSocket gateways, input validation via class-validator
-
----
-
-## Quick Start
-
-```bash
-# Clone the repository
-git clone https://github.com/symonbaikov/lumio.git
-cd lumio
-
-# Start everything in one command
-make quick-dev
-```
-
-Services start at:
-- **Frontend** — http://localhost:3000
-- **Backend API** — http://localhost:3001
-- **API Docs (Swagger)** — http://localhost:3001/api/docs
-
----
-
-## Key Standards
-
-- **Security** — HttpOnly JWT cookies, AES-256 encryption at rest, strict CORS, Helmet.js headers, rate limiting on sensitive endpoints.
-- **Idempotency** — All critical write operations use idempotency keys and SHA-256-based duplicate guards.
-- **Financial Integrity** — Immutable ledger records; corrections via reversal entries only; optimistic locking on balance updates.
-- **Observability** — Structured JSON logs, correlation IDs, Prometheus metrics, Grafana dashboards, `/health` and `/ready` endpoints.
-- **Database** — Migrations only (no direct schema edits), foreign key constraints, soft deletes (`deletedAt`).
-
----
-
-## Deployment
-
-```bash
-# Production (Docker Compose)
-docker compose up -d --build
-
-# Railway — push to main, Railway deploys automatically
-```
-
-See [RAILWAY.md](https://github.com/symonbaikov/lumio/blob/main/RAILWAY.md) for step-by-step Railway deployment.
-
----
-
-## Documentation
-
-| Resource | Link |
-|---|---|
-| Full Documentation | [symonbaikov.github.io/lumio/](https://symonbaikov.github.io/lumio/) |
-| Contributing Guide | [CONTRIBUTING.md](https://github.com/symonbaikov/lumio/blob/main/CONTRIBUTING.md) |
-| Security Policy | [SECURITY.md](https://github.com/symonbaikov/lumio/blob/main/SECURITY.md) |
-| Changelog | [CHANGELOG.md](https://github.com/symonbaikov/lumio/blob/main/CHANGELOG.md) |
-| Feature Plans | [docs/plans/](https://github.com/symonbaikov/lumio/tree/main/docs/plans) |
-| API Docs (Swagger) | http://localhost:3001/api/docs (local) |
-
----
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feat/my-feature`
-3. Run `make lint` and `make test` — both must pass
-4. Commit using [Conventional Commits](https://www.conventionalcommits.org/)
-5. Open a Pull Request against `main`
-
----
-
-## License
-
-MIT — see [LICENSE](https://github.com/symonbaikov/lumio/blob/main/LICENSE).
+Deeper machine-readable policy lives in `.claude/rules/*.md` in the repo. Those files are the source of truth when this wiki and they disagree.
