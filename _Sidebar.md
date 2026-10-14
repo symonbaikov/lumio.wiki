@@ -22,3 +22,6 @@
 - [README](https://github.com/symonbaikov/lumio/blob/main/README.md)
 - [CONTRIBUTING](https://github.com/symonbaikov/lumio/blob/main/CONTRIBUTING.md)
 - [SECURITY](https://github.com/symonbaikov/lumio/blob/main/SECURITY.md)
+
+**Help wanted**
+- [Share a bank statement](https://github.com/symonbaikov/lumio#-wanted-real-bank-statements-for-parser-development)
